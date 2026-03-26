@@ -1,20 +1,31 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import 'package:music_app/data/dtos/song_dto.dart';
-import 'package:music_app/data/repositories/songs/song_repository.dart';
-import 'package:music_app/model/songs/song.dart';
+
+import '../../../model/songs/song.dart';
+import '../../dtos/song_dto.dart';
+import 'song_repository.dart';
 
 class SongRepositoryFirebase extends SongRepository {
-  final Uri songsUri = Uri.https('YOUR FIREBASE URL', '/songs.json');
+  static final Uri baseUri = Uri.https(
+    'first-firebase-6dab1-default-rtdb.asia-southeast1.firebasedatabase.app'
+  );
+  static final Uri songUri = baseUri.replace(path: 'songs.json');
+  static final Uri artistUri = baseUri.replace(path: 'artists.json');
 
   @override
   Future<List<Song>> fetchSongs() async {
-    final http.Response response = await http.get(songsUri);
+    final http.Response response = await http.get(songUri);
 
     if (response.statusCode == 200) {
       // 1 - Send the retrieved list of songs
-      List<dynamic> songJson = json.decode(response.body);
-      return songJson.map((item) => SongDto.fromJson(item)).toList();
+      Map<String, dynamic> songJson = json.decode(response.body);
+      List<Song> result = [];
+
+      for (var iterable in songJson.entries) {
+        result.add(SongDto.fromJson(iterable.key, iterable.value));
+      }
+
+      return result;
     } else {
       // 2- Throw expcetion if any issue
       throw Exception('Failed to load posts');
