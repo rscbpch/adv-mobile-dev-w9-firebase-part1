@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:music_app/ui/screens/artists/artist_screen.dart';
 import 'package:music_app/ui/screens/library/library_screen.dart';
 import 'package:music_app/ui/screens/settings/settings_screen.dart';
 import 'package:music_app/ui/states/settings_state.dart';
@@ -31,7 +32,11 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   int _currentIndex = 0;
 
-  final List<Widget> _pages = [  LibraryScreen(), SettingsScreen()];
+  final List<Widget> _pages = [
+    ArtistScreen(),
+    LibraryScreen(),
+    SettingsScreen()
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +60,11 @@ class _MyAppState extends State<MyApp> {
           },
           selectedItemColor: settingsState.theme.color,
           items: [
-             BottomNavigationBarItem(
+            BottomNavigationBarItem(
+              icon: Icon(Icons.people),
+              label: 'Artist',
+            ),
+            BottomNavigationBarItem(
               icon: Icon(Icons.library_music),
               label: 'Library',
             ),

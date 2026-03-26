@@ -1,4 +1,4 @@
-import '../../model/songs/song.dart';
+import 'package:music_app/model/songs/song.dart';
 
 class SongDto {
   static const String titleKey = 'title';
