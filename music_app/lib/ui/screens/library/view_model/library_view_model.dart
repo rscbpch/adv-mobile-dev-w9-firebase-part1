@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:music_app/data/repositories/artists/artist_repository.dart';
 import 'package:music_app/data/repositories/songs/song_repository.dart';
+import 'package:music_app/model/artists/artist.dart';
 import 'package:music_app/model/songs/song.dart';
 import 'package:music_app/ui/states/player_state.dart';
 import 'package:music_app/ui/utils/async_value.dart';
@@ -7,10 +9,12 @@ import 'package:music_app/ui/utils/async_value.dart';
 class LibraryViewModel extends ChangeNotifier {
   final SongRepository songRepository;
   final PlayerState playerState;
+  final ArtistRepository artistRepository;
 
   AsyncValue<List<Song>> songsValue = AsyncValue.loading();
+  Map<String, Artist> _artistsById = {};
 
-  LibraryViewModel({required this.songRepository, required this.playerState}) {
+  LibraryViewModel({required this.songRepository, required this.playerState, required this.artistRepository}) {
     playerState.addListener(notifyListeners);
 
     // init
@@ -33,8 +37,11 @@ class LibraryViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      // 2- Fetch is successfull
-      List<Song> songs = await songRepository.fetchSongs();
+      final songs = await songRepository.fetchSongs();
+      final artists = await artistRepository.fetchArtists();
+
+      _artistsById = {for (final artist in artists) artist.id: artist};
+
       songsValue = AsyncValue.success(songs);
     } catch (e) {
       // 3- Fetch is unsucessfull
@@ -44,6 +51,8 @@ class LibraryViewModel extends ChangeNotifier {
   }
 
   bool isSongPlaying(Song song) => playerState.currentSong == song;
+
+  Artist? artistForSong(Song song) => _artistsById[song.artistId];
 
   void start(Song song) => playerState.start(song);
   void stop(Song song) => playerState.stop();
